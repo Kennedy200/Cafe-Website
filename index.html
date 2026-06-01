@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Brew & Bean — Artisan Coffee House</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@300;400;500;600&family=Caveat:wght@400;600&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        cream: '#FDF6EC',
+                        espresso: '#2C1810',
+                        mocha: '#6B4226',
+                        latte: '#C8A882',
+                        caramel: '#D4A054',
+                        foam: '#F5E6D0',
+                        sage: '#A8B5A0',
+                    },
+                    fontFamily: {
+                        display: ['Playfair Display', 'serif'],
+                        body: ['Inter', 'sans-serif'],
+                        handwritten: ['Caveat', 'cursive'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        * {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+        }
+
+        .hero-bg {
+            background: linear-gradient(135deg, rgba(44, 24, 16, 0.85) 0%, rgba(107, 66, 38, 0.7) 100%),
+                        url('https://images.unsplash.com/photo-1447933601403-0c6688de566e?w=1920&q=80') center/cover no-repeat;
+        }
+
+        .menu-card:hover .menu-img {
+            transform: scale(1.08);
+        }
+
+        .menu-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 20px 60px rgba(44, 24, 16, 0.15);
+        }
+
+        .floating {
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(2deg); }
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(40px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeInLeft {
+            from { opacity: 0; transform: translateX(-40px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        @keyframes fadeInRight {
+            from { opacity: 0; transform: translateX(40px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        @keyframes scaleIn {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .animate-on-scroll {
+            opacity: 0;
+            transition: all 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+
+        .animate-on-scroll.visible {
+            opacity: 1;
+        }
+
+        .fade-up.visible { animation: fadeInUp 0.8s ease forwards; }
+        .fade-left.visible { animation: fadeInLeft 0.8s ease forwards; }
+        .fade-right.visible { animation: fadeInRight 0.8s ease forwards; }
+        .scale-in.visible { animation: scaleIn 0.8s ease forwards; }
+
+        .grain-overlay::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .parallax-layer {
+            will-change: transform;
+        }
+
+        .nav-blur {
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+        }
+
+        .coffee-steam {
+            position: absolute;
+            width: 40px;
+            height: 80px;
+            opacity: 0;
+            animation: steam 3s ease-in-out infinite;
+        }
+
+        .coffee-steam:nth-child(2) { animation-delay: 0.5s; left: 50%; }
+        .coffee-steam:nth-child(3) { animation-delay: 1s; left: 60%; }
+
+        @keyframes steam {
+            0% { opacity: 0; transform: translateY(0) scaleX(1); }
+            15% { opacity: 0.6; }
+            50% { opacity: 0.3; transform: translateY(-40px) scaleX(1.5); }
+            100% { opacity: 0; transform: translateY(-80px) scaleX(2); }
+        }
+
+        .text-shadow {
+            text-shadow: 0 2px 10px rgba(0,0,0,0.3);
+        }
+
+        .category-btn.active {
+            background-color: #2C1810;
+            color: #FDF6EC;
+        }
+
+        .testimonial-card {
+            transition: all 0.5s ease;
+        }
+
+        .marquee {
+            animation: marquee 30s linear infinite;
+        }
+
+        @keyframes marquee {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #D4A054, #C8A882);
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #C8A882, #D4A054);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(212, 160, 84, 0.4);
+        }
+
+        .divider-bean {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .divider-bean::before,
+        .divider-bean::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, #C8A882, transparent);
+        }
+
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: #D4A054;
+            box-shadow: 0 0 0 3px rgba(212, 160, 84, 0.15);
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #FDF6EC;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #C8A882;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #6B4226;
+        }
+
+        .mobile-menu {
+            transform: translateX(100%);
+            transition: transform 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+
+        .mobile-menu.open {
+            transform: translateX(0);
+        }
+    </style>
+</head>
+<body class="bg-cream text-espresso">
+
+    <!-- Navigation -->
+    <nav id="navbar" class="fixed top-0 left-0 right-0 z-50 transition-all duration-500">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                <!-- Logo -->
+                <a href="#" class="flex items-center gap-2 group">
+                    <div class="w-10 h-10 bg-caramel rounded-full flex items-center justify-center group-hover:rotate-12 transition-transform duration-300">
+                        <svg class="w-6 h-6 text-cream" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M2,21V19H20V21H2M20,8V5H18V8H20M20,3A2,2 0 0,1 22,5V8A2,2 0 0,1 20,10H18V13A4,4 0 0,1 14,17H8A4,4 0 0,1 4,13V3H20M16,5H6V13A2,2 0 0,0 8,15H14A2,2 0 0,0 16,13V5Z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <span class="font-display text-xl font-bold leading-none">Brew & Bean</span>
+                        <span class="block text-xs text-mocha font-handwritten text-lg -mt-1">est. 2019</span>
+                    </div>
+                </a>
+
+                <!-- Desktop Navigation -->
+                <div class="hidden md:flex items-center gap-8">
+                    <a href="#home" class="nav-link text-sm font-medium hover:text-caramel transition-colors relative after:content-[''] after:absolute after:bottom-[-4px] after:left-0 after:w-0 after:h-[2px] after:bg-caramel after:transition-all hover:after:w-full">Home</a>
+                    <a href="#about" class="nav-link text-sm font-medium hover:text-caramel transition-colors relative after:content-[''] after:absolute after:bottom-[-4px] after:left-0 after:w-0 after:h-[2px] after:bg-caramel after:transition-all hover:after:w-full">About</a>
+                    <a href="#menu" class="nav-link text-sm font-medium hover:text-caramel transition-colors relative after:content-[''] after:absolute after:bottom-[-4px] after:left-0 after:w-0 after:h-[2px] after:bg-caramel after:transition-all hover:after:w-full">Menu</a>
+                    <a href="#specials" class="nav-link text-sm font-medium hover:text-caramel transition-colors relative after:content-[''] after:absolute after:bottom-[-4px] after:left-0 after:w-0 after:h-[2px] after:bg-caramel after:transition-all hover:after:w-full">Specials</a>
+                    <a href="#reviews" class="nav-link text-sm font-medium hover:text-caramel transition-colors relative after:content-[''] after:absolute after:bottom-[-4px] after:left-0 after:w-0 after:h-[2px] after:bg-caramel after:transition-all hover:after:w-full">Reviews</a>
+                    <a href="#contact" class="nav-link text-sm font-medium hover:text-caramel transition-colors relative after:content-[''] after:absolute after:bottom-[-4px] after:left-0 after:w-0 after:h-[2px] after:bg-caramel after:transition-all hover:after:w-full">Contact</a>
+                    <a href="#contact" class="btn-primary text-cream px-6 py-2.5 rounded-full text-sm font-semibold">Order Now</a>
+                </div>
+
+                <!-- Mobile Menu Button -->
+                <button id="menuToggle" class="md:hidden w-10 h-10 flex flex-col items-center justify-center gap-1.5 group">
+                    <span class="w-6 h-0.5 bg-espresso transition-all duration-300 group-hover:bg-caramel hamburger-line"></span>
+                    <span class="w-6 h-0.5 bg-espresso transition-all duration-300 group-hover:bg-caramel hamburger-line"></span>
+                    <span class="w-4 h-0.5 bg-espresso transition-all duration-300 group-hover:bg-caramel group-hover:w-6 hamburger-line"></span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Mobile Menu -->
+    <div id="mobileMenu" class="mobile-menu fixed inset-0 z-50 bg-cream">
+        <div class="flex items-center justify-between p-6">
+            <span class="font-display text-xl font-bold">Brew & Bean</span>
+            <button id="menuClose" class="w-10 h-10 flex items-center justify-center">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+            </button>
+        </div>
+        <div class="flex flex-col items-center justify-center gap-8 h-[70vh]">
+            <a href="#home" class="mobile-link font-display text-3xl hover:text-caramel transition-colors">Home</a>
+            <a href="#about" class="mobile-link font-display text-3xl hover:text-caramel transition-colors">About</a>
+            <a href="#menu" class="mobile-link font-display text-3xl hover:text-caramel transition-colors">Menu</a>
+            <a href="#specials" class="mobile-link font-display text-3xl hover:text-caramel transition-colors">Specials</a>
+            <a href="#reviews" class="mobile-link font-display text-3xl hover:text-caramel transition-colors">Reviews</a>
+            <a href="#contact" class="mobile-link font-display text-3xl hover:text-caramel transition-colors">Contact</a>
+            <a href="#contact" class="btn-primary text-cream px-8 py-3 rounded-full font-semibold mt-4">Order Now</a>
+        </div>
+    </div>
+
+    <!-- Hero Section -->
+    <section id="home" class="hero-bg relative min-h-screen flex items-center grain-overlay">
+        <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-32">
+            <div class="grid lg:grid-cols-2 gap-12 items-center">
+                <div>
+                    <span class="inline-block font-handwritten text-caramel text-2xl mb-4 animate-on-scroll fade-up">Welcome to our café</span>
+                    <h1 class="font-display text-5xl sm:text-6xl lg:text-7xl font-bold text-cream leading-tight mb-6 animate-on-scroll fade-up text-shadow" style="animation-delay: 0.2s">
+                        Where Every Cup Tells a <span class="italic text-caramel">Story</span>
+                    </h1>
+                    <p class="text-foam/80 text-lg max-w-lg mb-8 animate-on-scroll fade-up" style="animation-delay: 0.4s">
+                        Handcrafted beverages, locally sourced ingredients, and a warm atmosphere that feels like home. Discover the art of slow coffee.
+                    </p>
+                    <div class="flex flex-wrap gap-4 animate-on-scroll fade-up" style="animation-delay: 0.6s">
+                        <a href="#menu" class="btn-primary text-cream px-8 py-3.5 rounded-full font-semibold text-sm tracking-wide">
+                            Explore Our Menu
+                        </a>
+                        <a href="#about" class="border border-cream/30 text-cream px-8 py-3.5 rounded-full font-semibold text-sm tracking-wide hover:bg-cream/10 transition-all">
+                            Our Story
+                        </a>
+                    </div>
+
+                    <!-- Stats -->
+                    <div class="flex gap-10 mt-12 animate-on-scroll fade-up" style="animation-delay: 0.8s">
+                        <div>
+                            <span class="block font-display text-3xl font-bold text-caramel">15+</span>
+                            <span class="text-foam/60 text-sm">Coffee Origins</span>
+                        </div>
+                        <div>
+                            <span class="block font-display text-3xl font-bold text-caramel">5K+</span>
+                            <span class="text-foam/60 text-sm">Happy Customers</span>
+                        </div>
+                        <div>
+                            <span class="block font-display text-3xl font-bold text-caramel">50+</span>
+                            <span class="text-foam/60 text-sm">Menu Items</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Hero Image -->
+                <div class="hidden lg:flex justify-center relative">
+                    <div class="relative floating">
+                        <div class="w-80 h-80 rounded-full bg-gradient-to-br from-caramel/20 to-mocha/30 flex items-center justify-center">
+                            <div class="w-64 h-64 rounded-full overflow-hidden border-4 border-caramel/30">
+                                <img src="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=600&q=80" alt="Coffee Art" class="w-full h-full object-cover">
+                            </div>
+                        </div>
+                        <!-- Decorative elements -->
+                        <div class="absolute -top-6 -right-6 w-20 h-20 bg-caramel/20 rounded-full blur-xl"></div>
+                        <div class="absolute -bottom-8 -left-8 w-24 h-24 bg-sage/20 rounded-full blur-xl"></div>
+                        <div class="absolute top-10 -left-12 bg-cream/10 backdrop-blur-md rounded-2xl px-4 py-3 border border-cream/20">
+                            <span class="text-cream text-sm font-medium">☕ Fresh Roasted Daily</span>
+                        </div>
+                        <div class="absolute bottom-10 -right-8 bg-cream/10 backdrop-blur-md rounded-2xl px-4 py-3 border border-cream/20">
+                            <span class="text-cream text-sm font-medium">🌱 100% Organic</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Scroll Indicator -->
+        <div class="absolute bottom-8 left-1/2 -translate-x-1/2 z-10 flex flex-col items-center gap-2">
+            <span class="text-cream/50 text-xs tracking-widest uppercase">Scroll</span>
+            <div class="w-5 h-8 border-2 border-cream/30 rounded-full flex justify-center pt-1.5">
+                <div class="w-1 h-2 bg-cream/60 rounded-full animate-bounce"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Marquee Band -->
+    <div class="bg-espresso py-4 overflow-hidden">
+        <div class="flex whitespace-nowrap marquee">
+            <span class="mx-8 text-latte/60 font-handwritten text-xl">☕ Freshly Roasted Beans</span>
+            <span class="mx-8 text-caramel font-handwritten text-xl">✦</span>
+            <span class="mx-8 text-latte/60 font-handwritten text-xl">🥐 Artisan Pastries</span>
+            <span class="mx-8 text-caramel font-handwritten text-xl">✦</span>
+            <span class="mx-8 text-latte/60 font-handwritten text-xl">🌿 Organic Ingredients</span>
+            <span class="mx-8 text-caramel font-handwritten text-xl">✦</span>
+            <span class="mx-8 text-latte/60 font-handwritten text-xl">💛 Made With Love</span>
+            <span class="mx-8 text-caramel font-handwritten text-xl">✦</span>
+            <span class="mx-8 text-latte/60 font-handwritten text-xl">☕ Freshly Roasted Beans</span>
+            <span class="mx-8 text-caramel font-handwritten text-xl">✦</span>
+            <span class="mx-8 text-latte/60 font-handwritten text-xl">🥐 Artisan Pastries</span>
+            <span class="mx-8 text-caramel font-handwritten text-xl">✦</span>
+            <span class="mx-8 text-latte/60 font-handwritten text-xl">🌿 Organic Ingredients</span>
+            <span class="mx-8 text-caramel font-handwritten text-xl">✦</span>
+            <span class="mx-8 text-latte/60 font-handwritten text-xl">💛 Made With Love</span>
+            <span class="mx-8 text-caramel font-handwritten text-xl">✦</span>
+        </div>
+    </div>
+
+    <!-- About Section -->
+    <section id="about" class="py-24 lg:py-32">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid lg:grid-cols-2 gap-16 items-center">
+                <!-- Images Grid -->
+                <div class="relative animate-on-scroll fade-left">
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="space-y-4">
+                            <div class="rounded-3xl overflow-hidden h-48 sm:h-64">
+                                <img src="https://images.unsplash.com/photo-1442512595331-e89e73853f31?w=400&q=80" alt="Coffee beans" class="w-full h-full object-cover hover:scale-110 transition-transform duration-700">
+                            </div>
+                            <div class="rounded-3xl overflow-hidden h-32 sm:h-40">
+                                <img src="https://images.unsplash.com/photo-1559305616-3f99cd43e353?w=400&q=80" alt="Latte art" class="w-full h-full object-cover hover:scale-110 transition-transform duration-700">
+                            </div>
+                        </div>
+                        <div class="space-y-4 pt-8">
+                            <div class="rounded-3xl overflow-hidden h-32 sm:h-40">
+                                <img src="https://images.unsplash.com/photo-1600093463592-8e36ae95ef56?w=400&q=80" alt="Pastries" class="w-full h-full object-cover hover:scale-110 transition-transform duration-700">
+                            </div>
+                            <div class="rounded-3xl overflow-hidden h-48 sm:h-64">
+                                <img src="https://images.unsplash.com/photo-1554118811-1e0d58224f24?w=400&q=80" alt="Cafe interior" class="w-full h-full object-cover hover:scale-110 transition-transform duration-700">
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Floating card -->
+                    <div class="absolute -bottom-6 left-1/2 -translate-x-1/2 bg-white rounded-2xl shadow-xl px-6 py-4 flex items-center gap-4">
+                        <div class="w-12 h-12 bg-caramel/10 rounded-full flex items-center justify-center text-2xl">🏆</div>
+                        <div>
+                            <span class="block font-display font-bold text-lg">Best Café 2024</span>
+                            <span class="text-mocha/60 text-sm">Local Choice Awards</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Content -->
+                <div class="animate-on-scroll fade-right">
+                    <span class="font-handwritten text-caramel text-2xl">Our Story</span>
+                    <h2 class="font-display text-4xl lg:text-5xl font-bold mt-2 mb-6 leading-tight">
+                        Crafted With Passion, <br>Served With <span class="italic text-mocha">Heart</span>
+                    </h2>
+                    <p class="text-mocha/70 leading-relaxed mb-6">
+                        Born from a love of exceptional coffee and community, Brew & Bean started as a tiny corner shop in 2019. Our founder, Maya Chen, traveled across three continents tasting, learning, and perfecting the art of coffee roasting before bringing those flavors home.
+                    </p>
+                    <p class="text-mocha/70 leading-relaxed mb-8">
+                        Today, we source our beans directly from sustainable farms in Ethiopia, Colombia, and Guatemala. Every cup is roasted in small batches, ground fresh, and brewed to perfection by our passionate baristas.
+                    </p>
+
+                    <!-- Features -->
+                    <div class="grid sm:grid-cols-2 gap-6 mb-8">
+                        <div class="flex items-start gap-3">
+                            <div class="w-10 h-10 bg-caramel/10 rounded-xl flex items-center justify-center flex-shrink-0 mt-1">
+                                <svg class="w-5 h-5 text-caramel" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                            </div>
+                            <div>
+                                <span class="font-semibold text-sm">Single Origin Beans</span>
+                                <p class="text-mocha/50 text-xs mt-1">Direct trade from 5 countries</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-3">
+                            <div class="w-10 h-10 bg-caramel/10 rounded-xl flex items-center justify-center flex-shrink-0 mt-1">
+                                <svg class="w-5 h-5 text-caramel" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                            </div>
+                            <div>
+                                <span class="font-semibold text-sm">Small Batch Roasting</span>
+                                <p class="text-mocha/50 text-xs mt-1">Roasted fresh every morning</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-3">
+                            <div class="w-10 h-10 bg-caramel/10 rounded-xl flex items-center justify-center flex-shrink-0 mt-1">
+                                <svg class="w-5 h-5 text-caramel" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                            </div>
+                            <div>
+                                <span class="font-semibold text-sm">Expert Baristas</span>
+                                <p class="text-mocha/50 text-xs mt-1">Award-winning coffee artists</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-3">
+                            <div class="w-10 h-10 bg-caramel/10 rounded-xl flex items-center justify-center flex-shrink-0 mt-1">
+                                <svg class="w-5 h-5 text-caramel" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                            </div>
+                            <div>
+                                <span class="font-semibold text-sm">Eco-Friendly</span>
+                                <p class="text-mocha/50 text-xs mt-1">Compostable cups & packaging</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <a href="#menu" class="btn-primary inline-flex items-center gap-2 text-cream px-8 py-3.5 rounded-full font-semibold text-sm">
+                        Discover Our Menu
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Menu Section -->
+    <section id="menu" class="py-24 lg:py-32 bg-white relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <!-- Header -->
+            <div class="text-center max-w-2xl mx-auto mb-16 animate-on-scroll fade-up">
+                <span class="font-handwritten text-caramel text-2xl">Crafted With Care</span>
+                <h2 class="font-display text-4xl lg:text-5xl font-bold mt-2 mb-4">Our Menu</h2>
+                <p class="text-mocha/60">From classic espressos to signature creations, every item is crafted with the finest ingredients and a whole lot of love.</p>
+            </div>
+
+            <!-- Category Tabs -->
+            <div class="flex flex-wrap justify-center gap-3 mb-12 animate-on-scroll fade-up">
+                <button class="category-btn active px-6 py-2.5 rounded-full text-sm font-medium border border-espresso/20 transition-all duration-300" data-category="all">All Items</button>
+                <button class="category-btn px-6 py-2.5 rounded-full text-sm font-medium border border-espresso/20 transition-all duration-300 hover:border-espresso" data-category="coffee">Coffee</button>
+                <button class="category-btn px-6 py-2.5 rounded-full text-sm font-medium border border-espresso/20 transition-all duration-300 hover:border-espresso" data-category="tea">Tea & Others</button>
+                <button class="category-btn px-6 py-2.5 rounded-full text-sm font-medium border border-espresso/20 transition-all duration-300 hover:border-espresso" data-category="pastry">Pastries</button>
+                <button class="category-btn px-6 py-2.5 rounded-full text-sm font-medium border border-espresso/20 transition-all duration-300 hover:border-espresso" data-category="food">Food</button>
+            </div>
+
+            <!-- Menu Grid -->
+            <div id="menuGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                <!-- Menu items will be injected by JS -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Specials Section -->
+    <section id="specials" class="py-24 lg:py-32 relative overflow-hidden">
+        <div class="absolute inset-0 bg-gradient-to-br from-espresso to-mocha"></div>
+        <div class="absolute inset-0 opacity-10" style="background-image: url('data:image/svg+xml,%3Csvg width=&quot;60&quot; height=&quot;60&quot; viewBox=&quot;0 0 60 60&quot; xmlns=&quot;http://www.w3.org/2000/svg&quot;%3E%3Cg fill=&quot;none&quot; fill-rule=&quot;evenodd&quot;%3E%3Cg fill=&quot;%23ffffff&quot; fill-opacity=&quot;0.4&quot;%3E%3Cpath d=&quot;M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z&quot;/%3E%3C/g%3E%3C/g%3E%3C/svg%3E')"></div>
+        <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid lg:grid-cols-2 gap-16 items-center">
+                <div class="animate-on-scroll fade-left">
+                    <span class="font-handwritten text-caramel text-2xl">Limited Time</span>
+                    <h2 class="font-display text-4xl lg:text-5xl font-bold text-cream mt-2 mb-6 leading-tight">
+                        Seasonal Specials ✨
+                    </h2>
+                    <p class="text-latte/70 leading-relaxed mb-8">
+                        Our baristas have crafted something extraordinary this season. These limited-edition beverages feature unique flavor profiles that celebrate the best of autumn.
+                    </p>
+
+                    <div class="space-y-6">
+                        <!-- Special 1 -->
+                        <div class="bg-white/5 backdrop-blur-sm border border-white/10 rounded-2xl p-5 hover:bg-white/10 transition-all group cursor-pointer">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <h3 class="font-display text-xl font-bold text-cream group-hover:text-caramel transition-colors">Maple Cinnamon Latte</h3>
+                                    <p class="text-latte/50 text-sm mt-1">Real maple syrup, ceylon cinnamon, oat milk</p>
+                                </div>
+                                <span class="font-display text-2xl font-bold text-caramel">$6.50</span>
+                            </div>
+                            <div class="flex items-center gap-2 mt-3">
+                                <span class="bg-caramel/20 text-caramel text-xs px-3 py-1 rounded-full">🔥 Bestseller</span>
+                                <span class="bg-sage/20 text-sage text-xs px-3 py-1 rounded-full">🌱 Vegan Option</span>
+                            </div>
+                        </div>
+
+                        <!-- Special 2 -->
+                        <div class="bg-white/5 backdrop-blur-sm border border-white/10 rounded-2xl p-5 hover:bg-white/10 transition-all group cursor-pointer">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <h3 class="font-display text-xl font-bold text-cream group-hover:text-caramel transition-colors">Spiced Pumpkin Mocha</h3>
+                                    <p class="text-latte/50 text-sm mt-1">Dark chocolate, pumpkin purée, nutmeg</p>
+                                </div>
+                                <span class="font-display text-2xl font-bold text-caramel">$7.00</span>
+                            </div>
+                            <div class="flex items-center gap-2 mt-3">
+                                <span class="bg-caramel/20 text-caramel text-xs px-3 py-1 rounded-full">🍂 Seasonal</span>
+                            </div>
+                        </div>
+
+                        <!-- Special 3 -->
+                        <div class="bg-white/5 backdrop-blur-sm border border-white/10 rounded-2xl p-5 hover:bg-white/10 transition-all group cursor-pointer">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <h3 class="font-display text-xl font-bold text-cream group-hover:text-caramel transition-colors">Honey Lavender Cold Brew</h3>
+                                    <p class="text-latte/50 text-sm mt-1">Local honey, French lavender, vanilla cream</p>
+                                </div>
+                                <span class="font-display text-2xl font-bold text-caramel">$5.75</span>
+                            </div>
+                            <div class="flex items-center gap-2 mt-3">
+                                <span class="bg-caramel/20 text-caramel text-xs px-3 py-1 rounded-full">✨ New</span>
+                                <span class="bg-sage/20 text-sage text-xs px-3 py-1 rounded-full">🌱 Vegan Option</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Image -->
+                <div class="animate-on-scroll fade-right flex justify-center">
+                    <div class="relative">
+                        <div class="w-72 h-96 lg:w-80 lg:h-[440px] rounded-3xl overflow-hidden border-2 border-caramel/30 shadow-2xl">
+                            <img src="https://images.unsplash.com/photo-1461023058943-07fcbe16d735?w=600&q=80" alt="Seasonal Special" class="w-full h-full object-cover">
+                        </div>
+                        <div class="absolute -top-4 -right-4 w-24 h-24 bg-caramel rounded-full flex flex-col items-center justify-center text-espresso shadow-lg">
+                            <span class="text-xs font-bold uppercase">Only</span>
+                            <span class="font-display text-2xl font-bold">$5.75</span>
+                        </div>
+                        <div class="absolute -bottom-4 -left-4 bg-white rounded-2xl shadow-xl p-4 flex items-center gap-3">
+                            <div class="flex -space-x-2">
+                                <div class="w-8 h-8 rounded-full bg-caramel/20 flex items-center justify-center text-xs">😍</div>
+                                <div class="w-8 h-8 rounded-full bg-caramel/30 flex items-center justify-center text-xs">🤩</div>
+                                <div class="w-8 h-8 rounded-full bg-caramel/40 flex items-center justify-center text-xs">❤️</div>
+                            </div>
+                            <div>
+                                <span class="block text-xs font-bold">2.3k people</span>
+                                <span class="text-xs text-mocha/50">loved this drink</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Reviews Section -->
+    <section id="reviews" class="py-24 lg:py-32 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-2xl mx-auto mb-16 animate-on-scroll fade-up">
+                <span class="font-handwritten text-caramel text-2xl">Kind Words</span>
+                <h2 class="font-display text-4xl lg:text-5xl font-bold mt-2 mb-4">What Our Guests Say</h2>
+                <p class="text-mocha/60">Don't just take our word for it — hear from the coffee lovers who make our café special.</p>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-8">
+                <!-- Review 1 -->
+                <div class="animate-on-scroll fade-up bg-cream rounded-3xl p-8 hover:shadow-xl transition-all duration-500 group" style="animation-delay: 0.1s">
+                    <div class="flex gap-1 mb-4">
+                        <span class="text-caramel text-lg">★</span>
+                        <span class="text-caramel text-lg">★</span>
+                        <span class="text-caramel text-lg">★</span>
+                        <span class="text-caramel text-lg">★</span>
+                        <span class="text-caramel text-lg">★</span>
+                    </div>
+                    <p class="text-mocha/70 leading-relaxed mb-6 italic">
+                        "The best coffee I've ever had outside of Italy. Their cortado is absolutely perfect — rich, balanced, and smooth. The atmosphere is so cozy, I end up staying for hours."
+                    </p>
+                    <div class="flex items-center gap-3">
+                        <div class="w-12 h-12 rounded-full bg-gradient-to-br from-caramel to-mocha flex items-center justify-center text-cream font-bold">SJ</div>
+                        <div>
+                            <span class="block font-semibold text-sm">Sarah Johnson</span>
+                            <span class="text-mocha/50 text-xs">Regular since 2020</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Review 2 -->
+                <div class="animate-on-scroll fade-up bg-cream rounded-3xl p-8 hover:shadow-xl transition-all duration-500 group md:-mt-4" style="animation-delay: 0.3s">
+                    <div class="flex gap-1 mb-4">
+                        <span class="text-caramel text-lg">★</span>
+                        <span class="text-caramel text-lg">★</span>
+                        <span class="text-caramel text-lg">★</span>
+                        <span class="text-caramel text-lg">★</span>
+                        <span class="text-caramel text-lg">★</span>
+                    </div>
+                    <p class="text-mocha/70 leading-relaxed mb-6 italic">
+                        "I bring all my clients here for meetings. The vibe is professional yet warm, and their pastries are next level. The almond croissant alone is worth the visit. Absolute gem!"
+                    </p>
+                    <div class="flex items-center gap-3">
+                        <div class="w-12 h-12 rounded-full bg-gradient-to-br from-sage to-mocha flex items-center justify-center text-cream font-bold">MR</div>
+                        <div>
+                            <span class="block font-semibold text-sm">Michael Rivera</span>
+                            <span class="text-mocha/50 text-xs">Regular since 2021</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Review 3 -->
+                <div class="animate-on-scroll fade-up bg-cream rounded-3xl p-8 hover:shadow-xl transition-all duration-500 group" style="animation-delay: 0.5s">
+                    <div class="flex gap-1 mb-4">
+                        <span class="text-caramel text-lg">★</span>
+                        <span class="text-caramel text-lg">★</span>
+                        <span class="text-caramel text-lg">★</span>
+                        <span class="text-caramel text-lg">★</span>
+                        <span class="text-caramel text-lg">★</span>
+                    </div>
+                    <p class="text-mocha/70 leading-relaxed mb-6 italic">
+                        "As a freelancer, this is my second office. Great WiFi, the best oat milk latte in town, and the staff remembers my name and order. It's the little things that make it special."
+                    </p>
+                    <div class="flex items-center gap-3">
+                        <div class="w-12 h-12 rounded-full bg-gradient-to-br from-caramel to-sage flex items-center justify-center text-cream font-bold">EK</div>
+                        <div>
+                            <span class="block font-semibold text-sm">Emma Kim</span>
+                            <span class="text-mocha/50 text-xs">Regular since 2022</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Trust badges -->
+            <div class="mt-16 flex flex-wrap justify-center items-center gap-8 opacity-50 animate-on-scroll fade-up">
+                <div class="flex items-center gap-2">
+                    <span class="text-2xl">⭐</span>
+                    <div>
+                        <span class="block font-bold text-sm">4.9/5.0</span>
+                        <span class="text-xs text-mocha/50">Google Reviews</span>
+                    </div>
+                </div>
+                <div class="w-px h-8 bg-mocha/20"></div>
+                <div class="flex items-center gap-2">
+                    <span class="text-2xl">🏅</span>
+                    <div>
+                        <span class="block font-bold text-sm">Top Rated</span>
+                        <span class="text-xs text-mocha/50">TripAdvisor</span>
+                    </div>
+                </div>
+                <div class="w-px h-8 bg-mocha/20"></div>
+                <div class="flex items-center gap-2">
+                    <span class="text-2xl">❤️</span>
+                    <div>
+                        <span class="block font-bold text-sm">12K Followers</span>
+                        <span class="text-xs text-mocha/50">Instagram</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="py-24 lg:py-32">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid lg:grid-cols-2 gap-16">
+                <!-- Contact Info -->
+                <div class="animate-on-scroll fade-left">
+                    <span class="font-handwritten text-caramel text-2xl">Get In Touch</span>
+                    <h2 class="font-display text-4xl lg:text-5xl font-bold mt-2 mb-6">Visit Us or <br><span class="italic text-mocha">Say Hello</span></h2>
+                    <p class="text-mocha/60 mb-10 max-w-md">
+                        We'd love to see you! Stop by for a cup of coffee or reach out to us for catering, events, or just to chat about beans.
+                    </p>
+
+                    <div class="space-y-6">
+                        <div class="flex items-start gap-4">
+                            <div class="w-12 h-12 bg-caramel/10 rounded-2xl flex items-center justify-center flex-shrink-0">
+                                <svg class="w-5 h-5 text-caramel" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                            </div>
+                            <div>
+                                <span class="block font-semibold">Location</span>
+                                <span class="text-mocha/60 text-sm">142 Oakwood Avenue, Brooklyn, NY 11201</span>
+                            </div>
+                        </div>
+
+                        <div class="flex items-start gap-4">
+                            <div class="w-12 h-12 bg-caramel/10 rounded-2xl flex items-center justify-center flex-shrink-0">
+                                <svg class="w-5 h-5 text-caramel" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                            </div>
+                            <div>
+                                <span class="block font-semibold">Hours</span>
+                                <span class="text-mocha/60 text-sm">Mon – Fri: 7am – 8pm<br>Sat – Sun: 8am – 9pm</span>
+                            </div>
+                        </div>
+
+                        <div class="flex items-start gap-4">
+                            <div class="w-12 h-12 bg-caramel/10 rounded-2xl flex items-center justify-center flex-shrink-0">
+                                <svg class="w-5 h-5 text-caramel" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
+                            </div>
+                            <div>
+                                <span class="block font-semibold">Phone & Email</span>
+                                <span class="text-mocha/60 text-sm">(718) 555-0142<br>hello@brewandbean.com</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Social Links -->
+                    <div class="flex gap-4 mt-10">
+                        <a href="#" class="w-11 h-11 bg-espresso rounded-full flex items-center justify-center text-cream hover:bg-caramel transition-colors">
+                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+                        </a>
+                        <a href="#" class="w-11 h-11 bg-espresso rounded-full flex items-center justify-center text-cream hover:bg-caramel transition-colors">
+                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+                        </a>
+                        <a href="#" class="w-11 h-11 bg-espresso rounded-full flex items-center justify-center text-cream hover:bg-caramel transition-colors">
+                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+                        </a>
+                        <a href="#" class="w-11 h-11 bg-espresso rounded-full flex items-center justify-center text-cream hover:bg-caramel transition-colors">
+                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-2.88 2.5 2.89 2.89 0 01-2.89-2.89 2.89 2.89 0 012.89-2.89c.28 0 .54.04.79.1v-3.5a6.37 6.37 0 00-.79-.05A6.34 6.34 0 003.15 15.2a6.34 6.34 0 0010.86 4.42V13a8.28 8.28 0 005.58 2.16v-3.44a4.85 4.85 0 01-3.58-1.59 4.82 4.82 0 003.58-3.44z"/></svg>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Contact Form -->
+                <div class="animate-on-scroll fade-right">
+                    <div class="bg-white rounded-3xl p-8 lg:p-10 shadow-lg">
+                        <h3 class="font-display text-2xl font-bold mb-2">Send us a Message</h3>
+                        <p class="text-mocha/50 text-sm mb-8">Fill out the form and we'll get back to you within 24 hours.</p>
+
+                        <form id="contactForm" class="space-y-5">
+                            <div class="grid sm:grid-cols-2 gap-5">
+                                <div>
+                                    <label class="block text-sm font-medium mb-1.5">First Name</label>
+                                    <input type="text" placeholder="John" class="w-full px-4 py-3 bg-cream rounded-xl border border-latte/30 text-sm transition-all" required>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium mb-1.5">Last Name</label>
+                                    <input type="text" placeholder="Doe" class="w-full px-4 py-3 bg-cream rounded-xl border border-latte/30 text-sm transition-all" required>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium mb-1.5">Email</label>
+                                <input type="email" placeholder="john@example.com" class="w-full px-4 py-3 bg-cream rounded-xl border border-latte/30 text-sm transition-all" required>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium mb-1.5">Subject</label>
+                                <select class="w-full px-4 py-3 bg-cream rounded-xl border border-latte/30 text-sm transition-all text-mocha/70">
+                                    <option>General Inquiry</option>
+                                    <option>Catering Request</option>
+                                    <option>Event Booking</option>
+                                    <option>Feedback</option>
+                                    <option>Partnership</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium mb-1.5">Message</label>
+                                <textarea rows="4" placeholder="Tell us what's on your mind..." class="w-full px-4 py-3 bg-cream rounded-xl border border-latte/30 text-sm transition-all resize-none" required></textarea>
+                            </div>
+                            <button type="submit" class="btn-primary w-full text-cream py-3.5 rounded-xl font-semibold text-sm tracking-wide">
+                                Send Message ☕
+                            </button>
+                        </form>
+                        <div id="formSuccess" class="hidden text-center py-8">
+                            <span class="text-5xl mb-4 block">✉️</span>
+                            <h3 class="font-display text-xl font-bold mb-2">Message Sent!</h3>
+                            <p class="text-mocha/60 text-sm">Thanks for reaching out. We'll get back to you soon!</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Newsletter Section -->
+    <section class="py-16 bg-foam">
+        <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center animate-on-scroll fade-up">
+            <span class="font-handwritten text-caramel text-2xl">Stay Connected</span>
+            <h2 class="font-display text-3xl font-bold mt-2 mb-4">Join Our Coffee Club</h2>
+            <p class="text-mocha/60 mb-8 max-w-md mx-auto">Get weekly brew tips, exclusive offers, and early access to seasonal specials delivered to your inbox.</p>
+            <form class="flex flex-col sm:flex-row gap-3 max-w-md mx-auto" onsubmit="event.preventDefault(); this.innerHTML='<p class=\'text-caramel font-semibold py-3\'>☕ Welcome to the club! Check your inbox.</p>'">
+                <input type="email" placeholder="your@email.com" class="flex-1 px-5 py-3.5 rounded-full border border-latte/30 bg-white text-sm focus:outline-none focus:border-caramel" required>
+                <button type="submit" class="btn-primary text-cream px-8 py-3.5 rounded-full font-semibold text-sm whitespace-nowrap">Subscribe</button>
+            </form>
+            <p class="text-mocha/40 text-xs mt-4">No spam, ever. Unsubscribe anytime.</p>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-espresso text-cream py-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-10 mb-12">
+                <!-- Brand -->
+                <div class="lg:col-span-1">
+                    <div class="flex items-center gap-2 mb-4">
+                        <div class="w-10 h-10 bg-caramel rounded-full flex items-center justify-center">
+                            <svg class="w-6 h-6 text-cream" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M2,21V19H20V21H2M20,8V5H18V8H20M20,3A2,2 0 0,1 22,5V8A2,2 0 0,1 20,10H18V13A4,4 0 0,1 14,17H8A4,4 0 0,1 4,13V3H20M16,5H6V13A2,2 0 0,0 8,15H14A2,2 0 0,0 16,13V5Z"/>
+                            </svg>
+                        </div>
+                        <span class="font-display text-xl font-bold">Brew & Bean</span>
+                    </div>
+                    <p class="text-latte/50 text-sm leading-relaxed">Serving happiness in every cup since 2019. Handcrafted beverages, artisan pastries, and a community that feels like home.</p>
+                </div>
+
+                <!-- Quick Links -->
+                <div>
+                    <h4 class="font-semibold mb-4 text-caramel">Quick Links</h4>
+                    <ul class="space-y-2.5">
+                        <li><a href="#home" class="text-latte/50 text-sm hover:text-caramel transition-colors">Home</a></li>
+                        <li><a href="#about" class="text-latte/50 text-sm hover:text-caramel transition-colors">Our Story</a></li>
+                        <li><a href="#menu" class="text-latte/50 text-sm hover:text-caramel transition-colors">Full Menu</a></li>
+                        <li><a href="#specials" class="text-latte/50 text-sm hover:text-caramel transition-colors">Seasonal Specials</a></li>
+                        <li><a href="#contact" class="text-latte/50 text-sm hover:text-caramel transition-colors">Contact Us</a></li>
+                    </ul>
+                </div>
+
+                <!-- Services -->
+                <div>
+                    <h4 class="font-semibold mb-4 text-caramel">Services</h4>
+                    <ul class="space-y-2.5">
+                        <li><span class="text-latte/50 text-sm">Dine In</span></li>
+                        <li><span class="text-latte/50 text-sm">Takeaway</span></li>
+                        <li><span class="text-latte/50 text-sm">Catering</span></li>
+                        <li><span class="text-latte/50 text-sm">Private Events</span></li>
+                        <li><span class="text-latte/50 text-sm">Coffee Workshops</span></li>
+                    </ul>
+                </div>
+
+                <!-- Hours -->
+                <div>
+                    <h4 class="font-semibold mb-4 text-caramel">Opening Hours</h4>
+                    <ul class="space-y-2.5">
+                        <li class="flex justify-between text-sm"><span class="text-latte/50">Monday – Friday</span><span class="text-cream/80">7am – 8pm</span></li>
+                        <li class="flex justify-between text-sm"><span class="text-latte/50">Saturday</span><span class="text-cream/80">8am – 9pm</span></li>
+                        <li class="flex justify-between text-sm"><span class="text-latte/50">Sunday</span><span class="text-cream/80">8am – 9pm</span></li>
+                    </ul>
+                    <div class="mt-4 p-3 bg-caramel/10 rounded-xl">
+                        <span class="text-caramel text-xs font-semibold">📍 142 Oakwood Ave, Brooklyn</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="border-t border-white/10 pt-8 flex flex-col sm:flex-row justify-between items-center gap-4">
+                <p class="text-latte/40 text-sm">© 2024 Brew & Bean. All rights reserved. Crafted with ☕ and ❤️</p>
+                <div class="flex gap-6">
+                    <a href="#" class="text-latte/40 text-xs hover:text-caramel transition-colors">Privacy Policy</a>
+                    <a href="#" class="text-latte/40 text-xs hover:text-caramel transition-colors">Terms of Service</a>
+                    <a href="#" class="text-latte/40 text-xs hover:text-caramel transition-colors">Accessibility</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Back to Top -->
+    <button id="backToTop" class="fixed bottom-6 right-6 w-12 h-12 bg-espresso text-cream rounded-full shadow-lg flex items-center justify-center opacity-0 translate-y-4 transition-all duration-300 hover:bg-caramel z-40">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7"/></svg>
+    </button>
+
+    <script>
+        // Menu data
+        const menuItems = [
+            { name: "Classic Espresso", desc: "Rich, bold, double-shot perfection", price: "$3.50", category: "coffee", img: "https://images.unsplash.com/photo-1510707577719-ae7c14805e3a?w=400&q=80", badge: "Classic" },
+            { name: "Caramel Latte", desc: "Espresso, steamed milk, house caramel", price: "$5.25", category: "coffee", img: "https://images.unsplash.com/photo-1534778101976-62847782c213?w=400&q=80", badge: "Popular" },
+            { name: "Cold Brew", desc: "24-hour steeped, smooth & refreshing", price: "$4.50", category: "coffee", img: "https://images.unsplash.com/photo-1461023058943-07fcbe16d735?w=400&q=80", badge: "" },
+            { name: "Cappuccino", desc: "Equal parts espresso, steam, and foam", price: "$4.75", category: "coffee", img: "https://images.unsplash.com/photo-1572442388796-11668a67e53d?w=400&q=80", badge: "" },
+            { name: "Matcha Latte", desc: "Ceremonial-grade matcha, oat milk", price: "$5.50", category: "tea", img: "https://images.unsplash.com/photo-1536256263959-770b48d82b0a?w=400&q=80", badge: "Trending" },
+            { name: "Chai Latte", desc: "Spiced black tea, steamed milk, honey", price: "$4.75", category: "tea", img: "https://images.unsplash.com/photo-1557006021-b85faa2bc5e2?w=400&q=80", badge: "" },
+            { name: "Almond Croissant", desc: "Butter pastry, almond frangipane", price: "$4.25", category: "pastry", img: "https://images.unsplash.com/photo-1555507036-ab1f4038024a?w=400&q=80", badge: "Best Seller" },
+            { name: "Blueberry Muffin", desc: "Wild blueberries, lemon zest, streusel", price: "$3.75", category: "pastry", img: "https://images.unsplash.com/photo-1607958996333-41aef7caefaa?w=400&q=80", badge: "" },
+            { name: "Cinnamon Roll", desc: "Soft dough, cream cheese frosting", price: "$4.50", category: "pastry", img: "https://images.unsplash.com/photo-1509365390695-33aee754301f?w=400&q=80", badge: "" },
+            { name: "Avocado Toast", desc: "Sourdough, avocado, chili flakes, egg", price: "$9.50", category: "food", img: "https://images.unsplash.com/photo-1541519227354-08fa5d50c44d?w=400&q=80", badge: "Brunch" },
+            { name: "Açai Bowl", desc: "Açai blend, granola, fresh fruits, honey", price: "$10.50", category: "food", img: "https://images.unsplash.com/photo-1590301157890-4810ed352733?w=400&q=80", badge: "Healthy" },
+            { name: "Smoked Salmon Bagel", desc: "Cream cheese, capers, red onion, dill", price: "$11.00", category: "food", img: "https://images.unsplash.com/photo-1627308595229-7830a5c91f9f?w=400&q=80", badge: "" },
+        ];
+
+        // Render menu items
+        function renderMenu(category = 'all') {
+            const grid = document.getElementById('menuGrid');
+            const filtered = category === 'all' ? menuItems : menuItems.filter(item => item.category === category);
+
+            grid.innerHTML = filtered.map((item, i) => `
+                <div class="menu-card bg-cream rounded-2xl overflow-hidden transition-all duration-500 cursor-pointer group" style="animation: fadeInUp 0.6s ease ${i * 0.1}s both">
+                    <div class="relative h-48 overflow-hidden">
+                        <img src="${item.img}" alt="${item.name}" class="menu-img w-full h-full object-cover transition-transform duration-700">
+                        ${item.badge ? `<span class="absolute top-3 left-3 bg-espresso text-cream text-xs px-3 py-1 rounded-full font-medium">${item.badge}</span>` : ''}
+                        <div class="absolute inset-0 bg-gradient-to-t from-espresso/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-4">
+                            <button class="bg-caramel text-cream text-xs px-4 py-2 rounded-full font-semibold hover:bg-caramel/90 transition-colors">Add to Order</button>
+                        </div>
+                    </div>
+                    <div class="p-5">
+                        <div class="flex justify-between items-start mb-1">
+                            <h3 class="font-display text-lg font-bold group-hover:text-mocha transition-colors">${item.name}</h3>
+                            <span class="font-display font-bold text-caramel text-lg">${item.price}</span>
+                        </div>
+                        <p class="text-mocha/50 text-sm">${item.desc}</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        renderMenu();
+
+        // Category filter
+        document.querySelectorAll('.category-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.category-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                renderMenu(btn.dataset.category);
+            });
+        });
+
+        // Mobile menu
+        const mobileMenu = document.getElementById('mobileMenu');
+        document.getElementById('menuToggle').addEventListener('click', () => mobileMenu.classList.add('open'));
+        document.getElementById('menuClose').addEventListener('click', () => mobileMenu.classList.remove('open'));
+        document.querySelectorAll('.mobile-link').forEach(link => {
+            link.addEventListener('click', () => mobileMenu.classList.remove('open'));
+        });
+
+        // Navbar scroll effect
+        const navbar = document.getElementById('navbar');
+        let lastScroll = 0;
+        window.addEventListener('scroll', () => {
+            const currentScroll = window.pageYOffset;
+
+            if (currentScroll > 80) {
+                navbar.classList.add('bg-cream/95', 'nav-blur', 'shadow-lg');
+                navbar.classList.remove('bg-transparent');
+            } else {
+                navbar.classList.remove('bg-cream/95', 'nav-blur', 'shadow-lg');
+                navbar.classList.add('bg-transparent');
+            }
+
+            // Back to top button
+            const backToTop = document.getElementById('backToTop');
+            if (currentScroll > 600) {
+                backToTop.classList.remove('opacity-0', 'translate-y-4');
+                backToTop.classList.add('opacity-100', 'translate-y-0');
+            } else {
+                backToTop.classList.add('opacity-0', 'translate-y-4');
+                backToTop.classList.remove('opacity-100', 'translate-y-0');
+            }
+
+            lastScroll = currentScroll;
+        });
+
+        document.getElementById('backToTop').addEventListener('click', () => {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+
+        // Scroll animations (Intersection Observer)
+        const observerOptions = { threshold: 0.1, rootMargin: '0px 0px -50px 0px' };
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.animate-on-scroll').forEach(el => observer.observe(el));
+
+        // Contact form
+        document.getElementById('contactForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            document.getElementById('contactForm').classList.add('hidden');
+            document.getElementById('formSuccess').classList.remove('hidden');
+        });
+
+        // Counter animation for stats
+        function animateCounters() {
+            // Simple counter animation could go here
+        }
+    </script>
+</body>
+</html>
